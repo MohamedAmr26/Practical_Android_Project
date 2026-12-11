@@ -3,27 +3,37 @@ package com.example.practicalproject
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
 internal class MovieCardAdapter(
-    private val featured: Movie,
-    catalog: List<Movie>,
+    private val favorites: MovieFavorites,
     private val openMovie: (Movie) -> Unit,
+    private val onFavoriteChanged: () -> Unit = {},
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-    private val library = catalog.filter { it.id != featured.id }
+    private var movies: List<Movie> = emptyList()
+    private var featuredId: Int? = null
 
     init {
         setHasStableIds(true)
     }
 
-    override fun getItemCount() = library.size + 1
+    override fun getItemCount() = movies.size
 
-    override fun getItemId(position: Int) = movieAt(position).id.toLong()
+    fun submitMovies(movies: List<Movie>, featuredId: Int? = null) {
+        this.movies = movies
+        this.featuredId = featuredId
+        notifyDataSetChanged()
+    }
+
+    fun isFeatured(position: Int) = featuredId != null && movies.getOrNull(position)?.id == featuredId
+
+    override fun getItemId(position: Int) = movies[position].id.toLong()
 
     override fun getItemViewType(position: Int) =
-        if (position == 0) R.layout.item_movie_library_header else R.layout.item_movie_card
+        if (isFeatured(position)) R.layout.item_movie_library_header else R.layout.item_movie_card
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(viewType, parent, false)
@@ -32,15 +42,20 @@ internal class MovieCardAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val movie = movieAt(position)
+        val movie = movies[position]
         if (holder is FeatureHolder) {
-            holder.bind(movie, library.size, openMovie)
+            holder.bind(movie, movies.size - 1, openMovie)
         } else {
             (holder as PosterHolder).bind(movie, openMovie)
         }
+        holder.itemView.findViewById<ImageButton>(R.id.movieFavoriteToggle).apply {
+            showMovieFavorite(movie, favorites.contains(movie.id))
+            setOnClickListener {
+                showMovieFavorite(movie, favorites.toggle(movie.id))
+                onFavoriteChanged()
+            }
+        }
     }
-
-    private fun movieAt(position: Int) = if (position == 0) featured else library[position - 1]
 
     private class FeatureHolder(view: View) : RecyclerView.ViewHolder(view) {
         private val card = view.findViewById<View>(R.id.movieFeaturedCard)

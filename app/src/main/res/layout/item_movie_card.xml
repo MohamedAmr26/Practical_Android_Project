@@ -68,5 +68,15 @@
                 android:textSize="13sp"
                 tools:text="2008" />
         </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/movieFavoriteToggle"
+            style="@style/MovieFavoriteButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="6dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -3,6 +3,8 @@
     <integer name="movie_grid_span_count">2</integer>
     <dimen name="movie_feature_height">212dp</dimen>
     <string name="movie_home_title">Movie Room</string>
+    <string name="movie_search_hint">Search movies</string>
+    <string name="movie_search_empty">No movies found</string>
     <string name="movie_feature_label">Featured</string>
     <string name="movie_feature_description">Featured: %1$s, %2$s</string>
     <string name="movie_card_description">%1$s, %2$s</string>
@@ -12,6 +14,12 @@
         <item quantity="other">%d films</item>
     </plurals>
     <string name="movie_sign_out">Sign out</string>
+    <string name="movie_categories">Categories</string>
+    <string name="movie_categories_coming_soon">Categories coming soon</string>
+    <string name="movie_favorites_title">Favorites</string>
+    <string name="movie_favorites_empty">Tap the star on any movie to save it here.</string>
+    <string name="movie_favorite_add">Add %1$s to favorites</string>
+    <string name="movie_favorite_remove">Remove %1$s from favorites</string>
     <string name="movie_back">Back to movies</string>
     <string name="movie_trailer">Trailer</string>
     <string name="movie_play_trailer">Play trailer</string>

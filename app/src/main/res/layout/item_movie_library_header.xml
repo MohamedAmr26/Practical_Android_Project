@@ -86,6 +86,15 @@
                 android:scaleType="center"
                 android:src="@drawable/cinema_forward_icon" />
         </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/movieFavoriteToggle"
+            style="@style/MovieFavoriteButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp" />
     </com.google.android.material.card.MaterialCardView>
 
     <LinearLayout

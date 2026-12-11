@@ -33,6 +33,13 @@
                 app:icon="@drawable/movie_detail_back_icon"
                 app:iconSize="20dp"
                 app:iconTint="@color/cinema_action" />
+
+            <ImageButton
+                android:id="@+id/movieFavoriteToggle"
+                style="@style/MovieFavoriteButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center_vertical|end" />
         </FrameLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 

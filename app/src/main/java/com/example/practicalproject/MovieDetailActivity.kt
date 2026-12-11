@@ -10,6 +10,7 @@ import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -38,6 +39,11 @@ class MovieDetailActivity : AppCompatActivity() {
             isAppearanceLightNavigationBars = false
         }
         findViewById<View>(R.id.backToMovies).setOnClickListener { finish() }
+        val favorites = MovieFavorites(this)
+        findViewById<ImageButton>(R.id.movieFavoriteToggle).apply {
+            showMovieFavorite(movie, favorites.contains(movie.id))
+            setOnClickListener { showMovieFavorite(movie, favorites.toggle(movie.id)) }
+        }
         findViewById<TextView>(R.id.movieTitle).text = movie.title
         findViewById<TextView>(R.id.movieYear).text = movie.year.toString()
         findViewById<TextView>(R.id.movieOverview).text = movie.overview

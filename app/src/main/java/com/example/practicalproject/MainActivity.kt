@@ -1,19 +1,26 @@
 package com.example.practicalproject
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var movieAdapter: MovieCardAdapter
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -38,20 +45,52 @@ class MainActivity : AppCompatActivity() {
         val question = findViewById<TextView>(R.id.question)
         val switchLink = findViewById<TextView>(R.id.switchLink)
         val signOut = findViewById<Button>(R.id.signOut)
+        val movieSearch = findViewById<EditText>(R.id.movieSearch)
+        val movieSearchEmpty = findViewById<View>(R.id.movieSearchEmpty)
         val movieGrid = findViewById<RecyclerView>(R.id.movieGrid)
+        movieAdapter = MovieCardAdapter(MovieFavorites(this), openMovie = { movie ->
+            WindowCompat.getInsetsController(window, movieSearch).hide(WindowInsetsCompat.Type.ime())
+            startActivity(MovieDetailActivity.intent(this, movie.id))
+        })
+        movieAdapter.submitMovies(MovieCatalog.movies, MovieCatalog.featuredMovie.id)
         val columns = resources.getInteger(R.integer.movie_grid_span_count)
         movieGrid.layoutManager = GridLayoutManager(this, columns).apply {
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int) = if (position == 0) columns else 1
+                override fun getSpanSize(position: Int) = if (movieAdapter.isFeatured(position)) columns else 1
             }
         }
-        movieGrid.adapter = MovieCardAdapter(MovieCatalog.featuredMovie, MovieCatalog.movies) { movie ->
-            startActivity(MovieDetailActivity.intent(this, movie.id))
+        movieGrid.adapter = movieAdapter
+        movieSearch.doAfterTextChanged { query ->
+            val title = query.toString().trim()
+            if (title.isEmpty()) {
+                movieAdapter.submitMovies(MovieCatalog.movies, MovieCatalog.featuredMovie.id)
+            } else {
+                movieAdapter.submitMovies(MovieCatalog.movies.filter { it.title.contains(title, ignoreCase = true) })
+            }
+            movieSearchEmpty.isVisible = movieAdapter.itemCount == 0
+            movieGrid.scrollToPosition(0)
+        }
+        movieSearch.setOnEditorActionListener { _, action, _ ->
+            if (action == EditorInfo.IME_ACTION_SEARCH) {
+                WindowCompat.getInsetsController(window, movieSearch).hide(WindowInsetsCompat.Type.ime())
+                true
+            } else {
+                false
+            }
         }
 
         var signUp = false
 
         fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+
+        findViewById<View>(R.id.movieCategories).setOnClickListener {
+            toast(getString(R.string.movie_categories_coming_soon))
+        }
+
+        findViewById<View>(R.id.movieFavorites).setOnClickListener {
+            WindowCompat.getInsetsController(window, movieSearch).hide(WindowInsetsCompat.Type.ime())
+            startActivity(Intent(this, MovieFavoritesActivity::class.java))
+        }
 
         fun showHome() {
             authLayout.visibility = View.GONE
@@ -98,11 +137,18 @@ class MainActivity : AppCompatActivity() {
         }
 
         signOut.setOnClickListener {
+            WindowCompat.getInsetsController(window, movieSearch).hide(WindowInsetsCompat.Type.ime())
+            movieSearch.text.clear()
             prefs.edit().putBoolean("signed_in", false).apply()
             showForm(false)
         }
 
         // Stay signed in: if the user signed in before, go straight to the home screen
         if (prefs.getBoolean("signed_in", false)) showHome() else showForm(false)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        movieAdapter.notifyDataSetChanged()
     }
 }
