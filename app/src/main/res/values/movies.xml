@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="movie_grid_span_count">2</integer>
+    <dimen name="movie_feature_height">212dp</dimen>
+    <string name="movie_home_title">Movie Room</string>
+    <string name="movie_feature_label">Featured</string>
+    <string name="movie_feature_description">Featured: %1$s, %2$s</string>
+    <string name="movie_card_description">%1$s, %2$s</string>
+    <string name="movie_library_title">Film library</string>
+    <plurals name="movie_library_count">
+        <item quantity="one">%d film</item>
+        <item quantity="other">%d films</item>
+    </plurals>
+    <string name="movie_sign_out">Sign out</string>
+    <string name="movie_back">Back to movies</string>
+    <string name="movie_trailer">Trailer</string>
+    <string name="movie_play_trailer">Play trailer</string>
+    <string name="movie_watch_on_youtube">Watch on YouTube</string>
+    <string name="movie_trailer_unavailable">The trailer can\'t open on this device.</string>
+    <string name="movie_poster_description">Poster for %1$s</string>
+    <string name="movie_trailer_description">Trailer for %1$s</string>
+    <string name="movie_poster_credit">Poster source: TMDB</string>
+</resources>

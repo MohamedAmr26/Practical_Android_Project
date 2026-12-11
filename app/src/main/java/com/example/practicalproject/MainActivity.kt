@@ -8,11 +8,22 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        val cinemaBackground = ContextCompat.getColor(this, R.color.cinema_bg)
+        window.statusBarColor = cinemaBackground
+        window.navigationBarColor = cinemaBackground
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
 
         val prefs = getSharedPreferences("auth", Context.MODE_PRIVATE)
 
@@ -22,11 +33,21 @@ class MainActivity : AppCompatActivity() {
         val email = findViewById<EditText>(R.id.email)
         val password = findViewById<EditText>(R.id.password)
         val repeat = findViewById<EditText>(R.id.repeat)
+        val repeatField = findViewById<View>(R.id.repeatField)
         val submit = findViewById<Button>(R.id.submit)
         val question = findViewById<TextView>(R.id.question)
         val switchLink = findViewById<TextView>(R.id.switchLink)
-        val welcome = findViewById<TextView>(R.id.welcome)
         val signOut = findViewById<Button>(R.id.signOut)
+        val movieGrid = findViewById<RecyclerView>(R.id.movieGrid)
+        val columns = resources.getInteger(R.integer.movie_grid_span_count)
+        movieGrid.layoutManager = GridLayoutManager(this, columns).apply {
+            spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int) = if (position == 0) columns else 1
+            }
+        }
+        movieGrid.adapter = MovieCardAdapter(MovieCatalog.featuredMovie, MovieCatalog.movies) { movie ->
+            startActivity(MovieDetailActivity.intent(this, movie.id))
+        }
 
         var signUp = false
 
@@ -35,7 +56,6 @@ class MainActivity : AppCompatActivity() {
         fun showHome() {
             authLayout.visibility = View.GONE
             homeLayout.visibility = View.VISIBLE
-            welcome.text = "Welcome, " + prefs.getString("email", "")
         }
 
         fun showForm(isSignUp: Boolean) {
@@ -45,11 +65,11 @@ class MainActivity : AppCompatActivity() {
             email.text.clear()
             password.text.clear()
             repeat.text.clear()
-            titleText.text = if (signUp) "Signup" else "Signin"
-            submit.text = titleText.text
-            repeat.visibility = if (signUp) View.VISIBLE else View.GONE
-            question.text = if (signUp) "Already have an account? " else "Have no account? "
-            switchLink.text = if (signUp) "Signin" else "SignUp"
+            titleText.setText(if (signUp) R.string.movie_auth_sign_up else R.string.movie_auth_sign_in)
+            submit.setText(if (signUp) R.string.movie_auth_create_account else R.string.movie_auth_sign_in)
+            repeatField.visibility = if (signUp) View.VISIBLE else View.GONE
+            question.setText(if (signUp) R.string.movie_auth_existing_account else R.string.movie_auth_new_here)
+            switchLink.setText(if (signUp) R.string.movie_auth_sign_in else R.string.movie_auth_sign_up)
         }
 
         switchLink.setOnClickListener { showForm(!signUp) }

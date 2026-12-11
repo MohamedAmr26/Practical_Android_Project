@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cinema_bg">#11101A</color>
+    <color name="cinema_surface">#1B1927</color>
+    <color name="cinema_surface_high">#231F30</color>
+    <color name="cinema_border">#4B435F</color>
+    <color name="cinema_text">#F8F3EB</color>
+    <color name="cinema_muted">#C5B9CF</color>
+    <color name="cinema_action">#FF8A76</color>
+    <color name="cinema_on_action">#201215</color>
+</resources>

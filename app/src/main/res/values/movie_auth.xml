@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="movie_auth_featured_film">Interstellar</string>
+    <string name="movie_auth_sign_in">Sign in</string>
+    <string name="movie_auth_sign_up">Sign up</string>
+    <string name="movie_auth_create_account">Create account</string>
+    <string name="movie_auth_email">Email or mobile number</string>
+    <string name="movie_auth_password">Password</string>
+    <string name="movie_auth_repeat_password">Repeat password</string>
+    <string name="movie_auth_new_here">New here?</string>
+    <string name="movie_auth_existing_account">Already have an account?</string>
+
+    <style name="Widget.PracticalProject.MovieAuthField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:textColorHint">@color/cinema_muted</item>
+        <item name="hintTextColor">@color/cinema_action</item>
+        <item name="boxBackgroundColor">@color/cinema_surface</item>
+        <item name="boxStrokeColor">@color/movie_auth_field_stroke</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="endIconTint">@color/cinema_muted</item>
+    </style>
+</resources>
