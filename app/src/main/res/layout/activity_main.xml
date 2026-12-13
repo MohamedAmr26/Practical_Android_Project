@@ -9,10 +9,15 @@
         layout="@layout/view_movie_auth"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
-
     <include
         android:id="@+id/homeLayout"
         layout="@layout/view_movie_home"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+    <include
+        android:id="@+id/categoriesLayout"
+        layout="@layout/view_movie_categories"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="gone" />
