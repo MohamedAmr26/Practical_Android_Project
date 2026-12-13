@@ -9,6 +9,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
@@ -21,6 +22,14 @@ import androidx.recyclerview.widget.RecyclerView
 class MainActivity : AppCompatActivity() {
     private lateinit var movieAdapter: MovieCardAdapter
 
+    var selectedCategory: String? = null
+        private set
+
+    private fun onHomeCategorySelected(categoryName: String) {
+        selectedCategory = categoryName
+        // Home team: invoke your movie filtering function here.
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -31,11 +40,12 @@ class MainActivity : AppCompatActivity() {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
         }
-
         val prefs = getSharedPreferences("auth", Context.MODE_PRIVATE)
-
         val authLayout = findViewById<View>(R.id.authLayout)
         val homeLayout = findViewById<View>(R.id.homeLayout)
+        val categoriesLayout = findViewById<View>(R.id.categoriesLayout)
+        val categoriesBack = findViewById<View>(R.id.categoriesBack)
+        val categoryGrid = findViewById<RecyclerView>(R.id.categoryGrid)
         val titleText = findViewById<TextView>(R.id.titleText)
         val email = findViewById<EditText>(R.id.email)
         val password = findViewById<EditText>(R.id.password)
@@ -78,14 +88,9 @@ class MainActivity : AppCompatActivity() {
                 false
             }
         }
-
         var signUp = false
 
         fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-
-        findViewById<View>(R.id.movieCategories).setOnClickListener {
-            toast(getString(R.string.movie_categories_coming_soon))
-        }
 
         findViewById<View>(R.id.movieFavorites).setOnClickListener {
             WindowCompat.getInsetsController(window, movieSearch).hide(WindowInsetsCompat.Type.ime())
@@ -93,12 +98,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         fun showHome() {
+            categoriesLayout.visibility = View.GONE
             authLayout.visibility = View.GONE
             homeLayout.visibility = View.VISIBLE
         }
-
         fun showForm(isSignUp: Boolean) {
             signUp = isSignUp
+            categoriesLayout.visibility = View.GONE
+            selectedCategory = null
             homeLayout.visibility = View.GONE
             authLayout.visibility = View.VISIBLE
             email.text.clear()
@@ -111,8 +118,35 @@ class MainActivity : AppCompatActivity() {
             switchLink.setText(if (signUp) R.string.movie_auth_sign_in else R.string.movie_auth_sign_up)
         }
 
+        categoryGrid.layoutManager = GridLayoutManager(this, columns)
+        categoryGrid.adapter = CategoryAdapter(CategoryCatalog.categories) { category ->
+            onHomeCategorySelected(category.name)
+            showHome()
+        }
+        findViewById<View>(R.id.movieCategories).setOnClickListener {
+            if (prefs.getBoolean("signed_in", false)) {
+                WindowCompat.getInsetsController(window, movieSearch).hide(WindowInsetsCompat.Type.ime())
+                authLayout.visibility = View.GONE
+                homeLayout.visibility = View.GONE
+                categoriesLayout.visibility = View.VISIBLE
+            }
+        }
+        categoriesBack.setOnClickListener { showHome() }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (categoriesLayout.visibility == View.VISIBLE) {
+                    showHome()
+                } else {
+                    isEnabled = false
+                    try {
+                        onBackPressedDispatcher.onBackPressed()
+                    } finally {
+                        isEnabled = true
+                    }
+                }
+            }
+        })
         switchLink.setOnClickListener { showForm(!signUp) }
-
         submit.setOnClickListener {
             val e = email.text.toString().trim()
             val p = password.text.toString()
@@ -135,7 +169,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-
         signOut.setOnClickListener {
             WindowCompat.getInsetsController(window, movieSearch).hide(WindowInsetsCompat.Type.ime())
             movieSearch.text.clear()
@@ -146,7 +179,6 @@ class MainActivity : AppCompatActivity() {
         // Stay signed in: if the user signed in before, go straight to the home screen
         if (prefs.getBoolean("signed_in", false)) showHome() else showForm(false)
     }
-
     override fun onResume() {
         super.onResume()
         movieAdapter.notifyDataSetChanged()
