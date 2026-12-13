@@ -27,7 +27,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun onHomeCategorySelected(categoryName: String) {
         selectedCategory = categoryName
-        // Home team: invoke your movie filtering function here.
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -176,7 +175,6 @@ class MainActivity : AppCompatActivity() {
             showForm(false)
         }
 
-        // Stay signed in: if the user signed in before, go straight to the home screen
         if (prefs.getBoolean("signed_in", false)) showHome() else showForm(false)
     }
     override fun onResume() {
